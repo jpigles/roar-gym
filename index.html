@@ -246,9 +246,10 @@ const ANIMS={
  stepup:{cam:35,cx:.15,cy:1.05,dist:5.5,eq:[{k:'box',x:[.12,.52],z:[-.3,.3],h:.4},{k:'db',h:'RL',ax:'x'}],seq:[[1,800,400],[0,1800,300]],f:[
   P(O({pel:[.04,.92,0],t:12,fR:[.3,.48,.1],fL:[-.06,.08,-.1]},both([0,8,0,0]))),
   P(O({pel:[.3,1.325,0],fR:[.3,.48,.1],fL:[.4,.82,-.1],tpL:.5},both([0,8,0,0])))]},
- slrdl:{cam:25,eq:[{k:'db',h:'L',ax:'x'}],seq:[[1,1400,300],[0,900,400]],f:[
+ slrdl:{cam:25,kp:[1,-.6,.12],eq:[{k:'db',h:'L',ax:'x'}],seq:[[1,700,0,'in'],[2,700,300,'out'],[1,450,0,'in'],[0,450,400,'out']],f:[
   P({fR:[0,.08,.06],aL:[0,6,0,0],aR:[0,10,0,5]}),
-  P({pel:[-.08,.9,0],t:80,fR:[0,.08,.06],fL:[-.84,.86,-.09],aL:[-12,5,-12,0],aR:[0,35,0,25]})]},
+  P({pel:[-.04,.912,0],t:40,fR:[0,.08,.06],fL:[-.58,.27,-.1],tpL:.25,aL:[-6,5.5,-6,0],aR:[0,22,0,15]}),
+  P({pel:[-.08,.9,0],t:80,fR:[0,.08,.06],fL:[-.92,.8,-.09],aL:[-12,5,-12,0],aR:[0,35,0,25]})]},
  facepull:{cam:40,cx:.35,eq:[{k:'cable',col:[1.05,0],y:1.55,to:'RL'}],seq:[[1,800,700],[0,1200,300]],f:[
   P(O({pel:[0,.92,0],t:-4,fR:[-.14,.08,.12],fL:[.14,.08,-.12]},both([98,4,98,-4]))),
   P(O({pel:[0,.92,0],t:-4,fR:[-.14,.08,.12],fL:[.14,.08,-.12]},both([90,85,170,-45])))]},
@@ -362,13 +363,13 @@ function lerpPose(a,b,u){const o={};for(const k in a){const x=a[k],y=b[k];o[k]=y
 function buildSeq(def){
   if(def._s) return def._s; let s=def.seq;
   if(!s){const n=def.f.length,mv=def.mv||900,hold=def.hold==null?350:def.hold;s=[];for(let i=1;i<n;i++)s.push([i,mv,hold]);for(let i=n-2;i>=0;i--)s.push([i,mv,hold])}
-  let t=0;const out=s.map(e=>{const o={i:e[0],m:e[1],h:e[2]};t+=o.m+o.h;return o});out.total=t;return def._s=out;
+  let t=0;const out=s.map(e=>{const o={i:e[0],m:e[1],h:e[2],e:e[3]};t+=o.m+o.h;return o});out.total=t;return def._s=out;
 }
 function poseAt(def,ms){
   const s=buildSeq(def); if(!s.length||!s.total) return def.f[0];
   let t=ms%s.total;
   for(let k=0;k<s.length;k++){const e=s[k];
-    if(t<e.m+e.h){ if(e.m<=0||t>=e.m) return def.f[e.i]; const prev=s[(k-1+s.length)%s.length].i; let u=t/e.m; if(!def.lin) u=u*u*(3-2*u); return lerpPose(def.f[prev],def.f[e.i],u); }
+    if(t<e.m+e.h){ if(e.m<=0||t>=e.m) return def.f[e.i]; const prev=s[(k-1+s.length)%s.length].i; let u=t/e.m; if(e.e==='in') u=u*u; else if(e.e==='out') u=u*(2-u); else if(!def.lin) u=u*u*(3-2*u); return lerpPose(def.f[prev],def.f[e.i],u); }
     t-=e.m+e.h;}
   return def.f[0];
 }
@@ -504,7 +505,7 @@ function figFrame(now){
   const key=host.dataset.anim, def=ANIMS[key]; if(!def) return;
   if(G.key!==key||host!==G.host){
     const fresh=G.key!==key; G.key=key;G.host=host;
-    if(fresh){G.yawOff=0;G.paused=reduceMotion;const s=buildSeq(def);G.t=reduceMotion&&s.length?s[0].m+1:0}
+    if(fresh){G.yawOff=0;G.paused=reduceMotion;const s=buildSeq(def);let stop=0; for(const e of s){stop+=e.m; if(e.e!=='in') break; stop+=e.h} G.t=reduceMotion&&s.length?stop+1:0}
     if(init3()){ if(fresh) buildEq(def); host.textContent=''; host.appendChild(G.canvas);
       try{const st=getComputedStyle(document.documentElement).getPropertyValue('--line').trim(); if(st) G.floor.material.color.set(st)}catch(e){} G.w=0; }
     const pb=document.getElementById('pause-btn'); if(pb) pb.textContent=G.paused?'Play':'Pause';
@@ -882,7 +883,7 @@ async function readPdfFile(file){
 
 /* ============ State ============ */
 /* installed-app mode: the same page served from its own web address, outside Claude. Everything stays on the device. */
-const OWN_APP=!(window.claude&&window.claude.use), APP_VERSION='2026.11.23.0045';
+const OWN_APP=!(window.claude&&window.claude.use), APP_VERSION='2026.11.23.0048';
 /* ---- team roster (Roar Men's Team 2, 2026/27): pick your name, each person's log is kept separately on the device ---- */
 const POS={setter:'Setters',opposite:'Opposites',middle:'Middle blocker',outside:'Outside hitters',libero:'Liberos'};
 const ROSTER=[
