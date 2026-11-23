@@ -240,9 +240,9 @@ const ANIMS={
   P({pel:[0,.72,.4],t:25,fR:[0,.08,.46],fL:[-.32,.3,.52],tpL:.6,aL:[55,0,100,-10],aR:[-35,12,-10,0]}),
   P(O({pel:[0,.98,0],t:10,fR:[0,.36,.14],fL:[0,.3,-.14],tpR:.8,tpL:.8},both([10,15,50,0]))),
   P({pel:[0,.72,-.4],t:25,fL:[0,.08,-.46],fR:[-.32,.3,-.52],tpR:.6,aR:[55,0,100,-10],aL:[-35,12,-10,0]})]},
- bss:{cam:35,cx:-.2,eq:[{k:'bench',x:[-.88,-.5],z:[-.45,.45],h:.42},{k:'db',h:'RL',ax:'x'}],seq:[[1,1400,250],[0,850,350]],f:[
-  P(O({pel:[-.12,.87,0],t:8,fR:[.15,.08,.1],fL:[-.62,.5,-.1],tpL:3},both([0,8,0,0]))),
-  P(O({pel:[-.18,.52,0],t:18,fR:[.15,.08,.1],fL:[-.62,.5,-.1],tpL:3},both([0,8,0,0])))]},
+ bss:{cam:35,cx:-.2,kp:[1,-.6,.12],eq:[{k:'bench',x:[-.88,-.5],z:[-.45,.45],h:.42},{k:'db',h:'RL',ax:'x'}],seq:[[1,1400,250],[0,850,350]],f:[
+  P(O({pel:[-.12,.87,0],t:8,fR:[.15,.08,.1],fL:[-.62,.45,-.1],tpL:3},both([0,8,0,0]))),
+  P(O({pel:[-.18,.52,0],t:18,fR:[.15,.08,.1],fL:[-.62,.45,-.1],tpL:.7},both([0,8,0,0])))]},
  stepup:{cam:35,cx:.15,cy:1.05,dist:5.5,eq:[{k:'box',x:[.12,.52],z:[-.3,.3],h:.4},{k:'db',h:'RL',ax:'x'}],seq:[[1,800,400],[0,1800,300]],f:[
   P(O({pel:[.04,.92,0],t:12,fR:[.3,.48,.1],fL:[-.06,.08,-.1]},both([0,8,0,0]))),
   P(O({pel:[.3,1.325,0],fR:[.3,.48,.1],fL:[.4,.82,-.1],tpL:.5},both([0,8,0,0])))]},
@@ -882,7 +882,7 @@ async function readPdfFile(file){
 
 /* ============ State ============ */
 /* installed-app mode: the same page served from its own web address, outside Claude. Everything stays on the device. */
-const OWN_APP=!(window.claude&&window.claude.use), APP_VERSION='2026.11.20.1708';
+const OWN_APP=!(window.claude&&window.claude.use), APP_VERSION='2026.11.23.0045';
 /* ---- team roster (Roar Men's Team 2, 2026/27): pick your name, each person's log is kept separately on the device ---- */
 const POS={setter:'Setters',opposite:'Opposites',middle:'Middle blocker',outside:'Outside hitters',libero:'Liberos'};
 const ROSTER=[
